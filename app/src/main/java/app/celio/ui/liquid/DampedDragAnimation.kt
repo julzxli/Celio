@@ -1,6 +1,7 @@
 // Adaptado de AndroidLiquidGlass, de Kyant (Apache-2.0). Cambios: colores del tema de Celio.
 package app.celio.ui.liquid
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatorMutex
@@ -93,7 +94,7 @@ class DampedDragAnimation(
 
     fun release() {
         animationScope.launch {
-            awaitFrame()
+            withFrameNanos {}
             if (value != targetValue) {
                 val threshold = (valueRange.endInclusive - valueRange.start) * 0.025f
                 snapshotFlow { valueAnimation.value }

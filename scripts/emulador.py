@@ -31,8 +31,11 @@ def shot(name):
 
 
 def tree():
-    adb("shell", "uiautomator dump /data/local/tmp/ui.xml")
-    return adb("shell", "cat /data/local/tmp/ui.xml")
+    xml = adb("shell", "uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml")
+    if "isn&apos;t responding" in xml or "isn't responding" in xml:
+        at = find("Wait", xml)
+        adb("shell", f"input tap {at[0]} {at[1]}")
+    return xml
 
 
 def find(text, xml):
@@ -73,14 +76,22 @@ def back():
 # Sin GPU, una pantalla más pequeña es la diferencia entre fluida e inservible.
 adb("shell", "wm size 720x1560")
 adb("shell", "wm density 300")
+adb("shell", "settings put global hide_error_dialogs 1")
+# Recién arrancado, el sistema sigue ocupado y tarda en responder.
+time.sleep(45)
 print(adb("install", "-r", apk))
 adb("logcat", "-c")
-adb("shell", "am start -n app.celio/.MainActivity")
-for i in range(7):
-    shot(f"00-entrada-{i}")
+adb("shell", "am start -W -n app.celio/.MainActivity")
 wait("Sin conexión", 30)
 time.sleep(1.5)
 shot("01-inicio")
+adb("shell", "am force-stop app.celio")
+video = subprocess.Popen(["adb", "shell", "screenrecord --time-limit 12 /data/local/tmp/entrada.mp4"])
+time.sleep(2)
+adb("shell", "am start -W -n app.celio/.MainActivity")
+video.wait()
+adb("pull", "/data/local/tmp/entrada.mp4", str(out / "entrada.mp4"))
+wait("Sin conexión", 30)
 tap("Aspecto")
 shot("02-aspecto")
 tap("Tema Frambuesa")

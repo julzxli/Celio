@@ -104,7 +104,7 @@ cargo run --example celio -- shell 192.168.1.20 5555 getprop ro.product.model
 GitHub Actions compila cada cambio, y cada etiqueta `v*` publica el APK en Releases.
 
 > [!IMPORTANT]
-> `app/dev.jks` es una clave de desarrollo compartida. Antes de hacer público el repositorio o distribuir la app, crea una propia y guárdala en los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` de Actions (alias `celio`), o en un `keystore.properties` local.
+> Las versiones publicadas se firman con los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` de Actions (alias `celio`). En local, usa un `keystore.properties`; sin él, el APK sale con la firma de depuración de tu equipo.
 
 ## Licencias de terceros
 

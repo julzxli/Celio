@@ -6,7 +6,6 @@ target/
 *.iml
 local.properties
 *.jks
-!app/dev.jks
 *.keystore
 keystore.properties
 app/src/main/jniLibs/

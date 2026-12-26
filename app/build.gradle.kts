@@ -5,8 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Firma propia si existe `keystore.properties`; si no, la de desarrollo del repositorio,
-// que es siempre la misma para que cada versión se instale encima de la anterior.
+// Firma propia si existe `keystore.properties`; si no, la de depuración de cada equipo.
 val signing = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
@@ -23,17 +22,19 @@ android {
         minSdk = 26
         // La API 37 exige un permiso nuevo para la red local; se subirá cuando toque.
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
     }
 
     signingConfigs {
-        create("celio") {
-            storeFile = signing?.let { rootProject.file(it.getProperty("storeFile")) } ?: file("dev.jks")
-            storePassword = signing?.getProperty("storePassword") ?: "celio-dev"
-            keyAlias = signing?.getProperty("keyAlias") ?: "celio"
-            keyPassword = signing?.getProperty("keyPassword") ?: "celio-dev"
+        signing?.let { own ->
+            create("celio") {
+                storeFile = rootProject.file(own.getProperty("storeFile"))
+                storePassword = own.getProperty("storePassword")
+                keyAlias = own.getProperty("keyAlias")
+                keyPassword = own.getProperty("keyPassword")
+            }
         }
     }
 
@@ -42,7 +43,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("celio")
+            signingConfig = signingConfigs.getByName(if (signing != null) "celio" else "debug")
             vcsInfo.include = false
         }
     }

@@ -1,6 +1,6 @@
 """Dibuja docs/portada.png con el mismo sombreado que el anillo de la app (ui/Ring.kt).
 
-    python3 scripts/portada.py captura1.png captura2.png captura3.png
+    python3 scripts/portada.py captura.png
 """
 import pathlib
 import sys
@@ -85,10 +85,9 @@ draw = ImageDraw.Draw(page)
 draw.text((left + cap + 6, base), "elio", font=mark, fill="#43102A", anchor="ls")
 draw.multiline_text((left, base + 70), "Gestiona Android por ADB inalámbrico\no Shizuku. Sin root ni ordenador.", font=font("figtree", 54, 500), fill="#7E3F5B", spacing=18)
 
-shots = sys.argv[1:4]
-places = [(1270, 150), (1640, 70), (2010, 190)]
-for path, (x, y) in zip(shots, places):
-    img = phone(path, 960)
+for path in sys.argv[1:2]:
+    x, y = 1530, 90
+    img = phone(path, 1240)
     shade = Image.new("RGBA", page.size)
     shade.paste(Image.new("RGBA", img.size, (122, 15, 61, 90)), (x, y + 24), img.getchannel("A"))
     page.alpha_composite(shade.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(9)).resize((W, H)))

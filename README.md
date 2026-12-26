@@ -12,21 +12,6 @@
 
 Celio es un gestor de dispositivos Android sin root. Implementa el protocolo ADB de forma nativa en Rust, sin incluir el binario `adb`, y usa el `UserService` de Shizuku para actuar sobre el propio teléfono. Las dos vías ofrecen la misma interfaz `Device`, así que cada función sirve igual en local y en remoto.
 
-<table>
-  <tr>
-    <td width="25%"><img src="docs/inicio.png" alt="Inicio con un dispositivo conectado"></td>
-    <td width="25%"><img src="docs/apps.png" alt="Lista de apps"></td>
-    <td width="25%"><img src="docs/red.png" alt="Explorador de red"></td>
-    <td width="25%"><img src="docs/oscuro.png" alt="Tema Frambuesa en modo oscuro"></td>
-  </tr>
-  <tr>
-    <td align="center">Inicio</td>
-    <td align="center">Apps</td>
-    <td align="center">Red</td>
-    <td align="center">Tema oscuro</td>
-  </tr>
-</table>
-
 ## Funciones
 
 | | Qué hace | Cómo |
@@ -116,7 +101,7 @@ cargo test
 cargo run --example celio -- shell 192.168.1.20 5555 getprop ro.product.model
 ```
 
-GitHub Actions compila cada cambio, ejecuta las pruebas y recorre la app en un emulador. Cada etiqueta `v*` publica el APK en Releases.
+GitHub Actions compila cada cambio, y cada etiqueta `v*` publica el APK en Releases.
 
 > [!IMPORTANT]
 > `app/dev.jks` es una clave de desarrollo compartida. Antes de hacer público el repositorio o distribuir la app, crea una propia y guárdala en los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` de Actions (alias `celio`), o en un `keystore.properties` local.

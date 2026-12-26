@@ -67,4 +67,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mv app-release.apk "Celio-${GITHUB_REF_NAME#v}.apk"
-          gh release create "$GITHUB_REF_NAME" Celio-*.apk --title "Celio ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" Celio-*.apk --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          else
+            gh release create "$GITHUB_REF_NAME" Celio-*.apk --title "Celio ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md
+          fi

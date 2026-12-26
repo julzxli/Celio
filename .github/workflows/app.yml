@@ -1,0 +1,79 @@
+name: App
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/cargo-ndk
+            core/target
+          key: core-${{ hashFiles('core/Cargo.lock') }}
+          restore-keys: core-
+      - name: Preparar Rust para Android
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          command -v cargo-ndk || cargo install cargo-ndk --locked
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - name: Firma
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > celio.jks
+            printf 'storeFile=celio.jks\nstorePassword=%s\nkeyAlias=celio\nkeyPassword=%s\n' "$PASSWORD" "$PASSWORD" > keystore.properties
+          fi
+      - run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --stacktrace
+      - run: ls -l app/build/outputs/apk/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: celio
+          path: app/build/outputs/apk/release/app-release.apk
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [core, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: celio
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv app-release.apk "Celio-${GITHUB_REF_NAME#v}.apk"
+          gh release create "$GITHUB_REF_NAME" Celio-*.apk --title "Celio ${GITHUB_REF_NAME#v}" --notes-file CHANGELOG.md

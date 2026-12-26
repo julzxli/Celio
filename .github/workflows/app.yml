@@ -64,6 +64,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     permissions:
       contents: write
     steps:
@@ -84,7 +85,7 @@ jobs:
           profile: pixel_7
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 scripts/emulador.py app-release.apk capturas
+          script: timeout 540 python3 -u scripts/emulador.py app-release.apk capturas
       # Las capturas van a una rama aparte, para verlas sin descargar nada.
       - if: always()
         run: |

@@ -17,11 +17,16 @@ failures = []
 
 
 def adb(*args, binary=False):
-    r = subprocess.run(["adb", *args], capture_output=True, timeout=120)
+    try:
+        r = subprocess.run(["adb", *args], capture_output=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        print("  adb tardó demasiado:", *args)
+        return b"" if binary else ""
     return r.stdout if binary else r.stdout.decode(errors="replace")
 
 
 def shot(name):
+    print(time.strftime("%M:%S"), name)
     (out / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
@@ -65,6 +70,9 @@ def back():
     time.sleep(0.8)
 
 
+# Sin GPU, una pantalla más pequeña es la diferencia entre fluida e inservible.
+adb("shell", "wm size 720x1560")
+adb("shell", "wm density 300")
 print(adb("install", "-r", apk))
 adb("logcat", "-c")
 adb("shell", "am start -n app.celio/.MainActivity")

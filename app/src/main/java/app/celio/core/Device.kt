@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,9 +28,9 @@ class Entry(val name: String, val mode: Int, val size: Long, val modified: Long)
     val isDirectory get() = kind == 0x4000 || isLink
 }
 
-enum class Link { Shizuku, Adb }
+enum class Link { Shizuku, Root, Adb }
 
-/** Un Android al que se le pueden dar órdenes, venga por ADB o por Shizuku. */
+/** Un Android al que se le pueden dar órdenes, venga por ADB, por Shizuku o por root. */
 interface Device {
     val link: Link
     val address: String
@@ -79,6 +80,20 @@ internal suspend fun <T> closing(close: () -> Unit, block: suspend CoroutineScop
         throw e
     } finally {
         closer.cancel()
+    }
+}
+
+/** Copia con avance que se puede cancelar. */
+internal suspend fun copy(source: InputStream, target: OutputStream, onBytes: (Long) -> Unit) {
+    val buffer = ByteArray(256 * 1024)
+    var total = 0L
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        val read = source.read(buffer)
+        if (read < 0) return
+        target.write(buffer, 0, read)
+        total += read
+        onBytes(total)
     }
 }
 

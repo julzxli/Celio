@@ -10,7 +10,7 @@
   <img alt="APK de 4 MB" src="https://img.shields.io/badge/APK-4%20MB-C71F63?style=flat-square">
 </p>
 
-Celio es un gestor de dispositivos Android sin root. Implementa el protocolo ADB de forma nativa en Rust, sin incluir el binario `adb`, y usa el `UserService` de Shizuku para actuar sobre el propio teléfono. Las dos vías ofrecen la misma interfaz `Device`, así que cada función sirve igual en local y en remoto.
+Celio es un gestor de dispositivos Android que no necesita root, aunque lo aprovecha si lo hay. Implementa el protocolo ADB de forma nativa en Rust, sin incluir el binario `adb`, y usa el `UserService` de Shizuku o `su` para actuar sobre el propio teléfono. Las tres vías ofrecen la misma interfaz `Device`, así que cada función sirve igual en local y en remoto.
 
 ## Funciones
 
@@ -31,6 +31,8 @@ flowchart LR
     Hub --> Device{{"Device"}}
     Device --> Adb["AdbDevice"]
     Device --> Shizuku["ShizukuDevice"]
+    Device --> Root["RootDevice"]
+    Root -- "su -c" --> Shell["sh<br/>uid 0"]
     Adb -- JNI --> Core["celio-core<br/>Rust"]
     Core -- "TCP / TLS 1.3" --> Adbd["adbd<br/>este u otro dispositivo"]
     Shizuku -- "Binder + pipes" --> Service["ShellService<br/>uid 2000 o 0"]
@@ -61,7 +63,7 @@ Equivale a un `nmap -sn` seguido de un sondeo de 24 puertos habituales. Es propi
 | 13 o posterior | Refracción, desenfoque y brillo | Todas |
 | 12 | Desenfoque | Todas |
 | 11 | Tinte plano | Todas |
-| 8 a 10 | Tinte plano | Shizuku y ADB por TCP; puede controlar dispositivos más nuevos |
+| 8 a 10 | Tinte plano | Shizuku, root y ADB por TCP; puede controlar dispositivos más nuevos |
 
 ## Conectar
 
@@ -69,6 +71,12 @@ Equivale a un `nmap -sn` seguido de un sondeo de 24 puertos habituales. Es propi
 <summary><b>Este teléfono con Shizuku</b></summary>
 
 Instala y arranca Shizuku, toca «Este teléfono con Shizuku» y autoriza a Celio.
+</details>
+
+<details>
+<summary><b>Este teléfono con root</b></summary>
+
+Toca «Este teléfono con root». Magisk pregunta en pantalla; en KernelSU, ReSukiSU y APatch hay que dar permiso a Celio antes, desde su gestor.
 </details>
 
 <details>

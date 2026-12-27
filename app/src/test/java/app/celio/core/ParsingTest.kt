@@ -33,6 +33,15 @@ class ParsingTest {
     }
 
     @Test
+    fun rootListing() {
+        val (folder, file) = parseStat("41ed 4096 1700000000 /sdcard/./a b\nresto de un nombre\n81a4 7 1700000001 /sdcard/./ñ 1.txt\n")
+        assertEquals("a b", folder.name)
+        assertTrue(folder.isDirectory)
+        assertEquals("ñ 1.txt", file.name)
+        assertEquals(7L, file.size)
+    }
+
+    @Test
     fun quoting() = assertEquals("'it'\\''s'", quote("it's"))
 
     @Test

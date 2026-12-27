@@ -140,6 +140,9 @@ fun AppsScreen(state: AppsState, goHome: () -> Unit) {
                 GlassButton("Instalar", { if (hub.device == null) goHome() else picker.launch(arrayOf("*/*")) }, icon = R.drawable.ic_plus, primary = true)
             }
         }
+        if (hub.device?.isLocal == false) item(key = "dispositivo") {
+            Text("En ${hub.deviceName}. Mantén pulsada una app para elegir varias.", Modifier.padding(horizontal = 6.dp), style = Type.small, color = LocalPalette.current.soft)
+        }
         item(key = "buscar") { Field(state.query, { state.query = it }, "Buscar", Modifier.padding(top = 6.dp), icon = R.drawable.ic_search) }
         item(key = "filtros") {
             if (state.chosen.isEmpty()) Filters(state) else Selection(state)
@@ -200,7 +203,7 @@ private fun Selection(state: AppsState) {
                 state.chosen = emptySet()
             })
             RoundButton(R.drawable.ic_trash, "Desinstalar", {
-                sheets.confirm("¿Desinstalar ${apps.size} apps?", apps.joinToString { it.label } + ". Se borrarán también sus datos.", "Desinstalar") {
+                sheets.confirm("¿Desinstalar ${apps.size} apps?", "En ${hub.deviceName}: " + apps.joinToString { it.label } + ". Se borrarán también sus datos.", "Desinstalar") {
                     hub.manage(state, "Desinstalando ${apps.size} apps") { device ->
                         // Una que falle no debe frenar a las demás.
                         val failed = apps.filter { runCatching { Apps.uninstall(device, it) }.onFailure { e -> if (e is CancellationException) throw e }.isFailure }
@@ -290,7 +293,19 @@ private fun AppSheet(state: AppsState, app: AppInfo, goHome: () -> Unit) {
         GlassButton("Recuperar", { act("Recuperando ${app.label}", "Recuperada") { Apps.restore(it, app) } }, Modifier.fillMaxWidth(), primary = true)
         return
     }
-    GlassButton("Extraer APK", { sheets.close(); hub.extract(listOf(app)) }, Modifier.fillMaxWidth(), icon = R.drawable.ic_download, primary = true)
+    val uninstall = {
+        sheets.confirm(
+            "¿Desinstalar ${app.label}?",
+            "Se quitará de ${hub.deviceName}. " +
+                if (app.system) "Es del sistema: se quita solo para tu usuario y podrás recuperarla en «Quitadas». Si el móvil la necesita, puede fallar algo."
+                else "Se borrarán también sus datos.",
+            "Desinstalar",
+        ) { hub.manage(state, "Desinstalando ${app.label}") { Apps.uninstall(it, app); "Desinstalada" } }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassButton("Extraer APK", { sheets.close(); hub.extract(listOf(app)) }, Modifier.weight(1f), icon = R.drawable.ic_download, primary = true)
+        if (connected) GlassButton("Desinstalar", uninstall, Modifier.weight(1f), icon = R.drawable.ic_trash)
+    }
     if (!connected) {
         Text("Conecta un dispositivo para gestionar apps.", color = soft)
         GlassButton("Conectar", { sheets.close(); goHome() }, Modifier.fillMaxWidth())
@@ -323,14 +338,6 @@ private fun AppSheet(state: AppsState, app: AppInfo, goHome: () -> Unit) {
             sheets.confirm("¿Borrar los datos de ${app.label}?", "Quedará como recién instalada. No se puede deshacer.", "Borrar datos") {
                 hub.manage(state, "Borrando datos") { Apps.clear(it, app); "Datos borrados" }
             }
-        })
-        Item("Desinstalar", icon = R.drawable.ic_trash, trailing = {}, onClick = {
-            sheets.confirm(
-                "¿Desinstalar ${app.label}?",
-                if (app.system) "Es del sistema: se quita solo para tu usuario y podrás recuperarla en «Quitadas». Si el móvil la necesita, puede fallar algo."
-                else "Se borrarán también sus datos.",
-                "Desinstalar",
-            ) { hub.manage(state, "Desinstalando ${app.label}") { Apps.uninstall(it, app); "Desinstalada" } }
         })
     }
 }

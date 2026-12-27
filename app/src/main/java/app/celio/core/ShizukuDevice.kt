@@ -15,8 +15,6 @@ import java.io.OutputStream
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -73,19 +71,6 @@ class ShizukuDevice private constructor(
 
     override suspend fun pull(remote: String, target: OutputStream, onBytes: (Long) -> Unit) = withContext(Dispatchers.IO) {
         call { read(remote) }.input().use { copy(it, target, onBytes) }
-    }
-
-    private suspend fun copy(source: InputStream, target: OutputStream, onBytes: (Long) -> Unit) {
-        val buffer = ByteArray(256 * 1024)
-        var total = 0L
-        while (true) {
-            currentCoroutineContext().ensureActive()
-            val read = source.read(buffer)
-            if (read < 0) return
-            target.write(buffer, 0, read)
-            total += read
-            onBytes(total)
-        }
     }
 
     override fun close() {

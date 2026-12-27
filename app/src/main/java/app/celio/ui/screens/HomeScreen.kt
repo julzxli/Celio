@@ -156,9 +156,10 @@ private fun Status(hub: Hub, device: Device?) {
         )
         Text(
             when {
-                hub.connecting -> "Si el dispositivo pregunta, acepta la depuración"
+                hub.connecting -> "Si el dispositivo pregunta, acepta el permiso"
                 device == null -> "Elige cómo llegar al dispositivo"
                 device.link == Link.Shizuku -> "Este teléfono, por Shizuku"
+                device.link == Link.Root -> "Este teléfono, con root"
                 device.isLocal -> "Este teléfono, por ADB inalámbrico"
                 else -> "ADB en ${device.address}"
             },
@@ -266,6 +267,12 @@ private fun Choices(hub: Hub, onNetwork: () -> Unit) {
                     else -> hub.connect { hub.connectShizuku() }
                 }
             },
+        )
+        Item(
+            "Este teléfono con root",
+            detail = "KernelSU, ReSukiSU, Magisk o APatch",
+            icon = R.drawable.ic_shield_check,
+            onClick = { hub.connect { hub.connectRoot() } },
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Item("Este teléfono por ADB inalámbrico", detail = "Sin Shizuku ni ordenador", icon = R.drawable.ic_wifi, onClick = { sheets.open { SelfPairSheet() } })

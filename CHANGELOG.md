@@ -1,7 +1,5 @@
-Celio ya se actualiza sola: avisa al abrirla cuando hay una versión nueva y la instala desde la app.
+Celio ya se conecta con root y deja más a mano desinstalar apps.
 
-- Aviso con las novedades, descarga comprobada y botón «Actualizar ahora».
-- «Buscar actualizaciones» en Aspecto.
-- Con «Vidrio sencillo», las hojas ya no dejan ver lo que hay debajo.
-
-Esta versión estrena la firma propia. Si tienes una anterior, desinstálala una vez antes de instalarla: Android no actualiza entre firmas distintas. Las siguientes ya se instalan solas.
+- «Este teléfono con root»: funciona con KernelSU, ReSukiSU, Magisk o APatch, sin Shizuku ni ADB. En KernelSU, ReSukiSU y APatch, da antes permiso a Celio en el gestor.
+- «Desinstalar» está ahora arriba en la ficha de cada app, también en las del dispositivo conectado por ADB.
+- Antes de borrar, Celio dice de qué dispositivo se quitará la app.

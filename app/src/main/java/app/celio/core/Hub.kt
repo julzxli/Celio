@@ -47,6 +47,10 @@ class Hub(val context: Context) {
         private set
     var vitals by mutableStateOf<Vitals?>(null)
         private set
+
+    /** Cómo llamar al dispositivo conectado en los textos. */
+    val deviceName get() = vitals?.model ?: device?.let { if (it.isLocal) "este teléfono" else it.address }.orEmpty()
+
     var connecting by mutableStateOf(false)
         private set
     var shizuku by mutableStateOf(ShizukuState.Missing)
@@ -147,6 +151,8 @@ class Hub(val context: Context) {
         }
         ShizukuDevice.connect(context) { scope.launch { if (device?.link == Link.Shizuku) lost() } }
     }
+
+    suspend fun connectRoot() = attach { RootDevice.connect() }
 
     suspend fun connectAdb(host: String, port: Int) = attach {
         AdbDevice.connect(host, port, key(), isOwnAddress(host)).also {

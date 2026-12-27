@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name" translatable="false">Celio</string>
     <string name="install_with">Instalar con Celio</string>
+    <string name="updates_url" translatable="false">https://api.github.com/repos/julzxli/Celio/releases/latest</string>
 </resources>

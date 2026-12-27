@@ -77,7 +77,7 @@ fun Modifier.glass(
     val palette = LocalPalette.current
     val flat = LocalSimpleGlass.current || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
     if (backdrop == null) return clip(shape).background(if (tint == palette.glass) palette.fill else tint)
-    if (flat) return clip(shape).background(if (floating && tint == palette.glass) palette.solid else tint)
+    if (flat) return clip(shape).background(if (!floating) tint else if (tint == palette.glass) palette.solid else tint.copy(alpha = 1f))
     val shade = Shadow(radius = 18.dp, color = Color(0xFF7A0F3D).copy(alpha = if (palette.dark) 0.35f else 0.13f))
     return drawBackdrop(
         backdrop = backdrop,

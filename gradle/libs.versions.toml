@@ -18,6 +18,7 @@ backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
 kyant-shapes = { module = "io.github.kyant0:shapes", version.ref = "shapes" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
+json = { module = "org.json:json", version = "20250517" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

@@ -22,8 +22,8 @@ android {
         minSdk = 26
         // La API 37 exige un permiso nuevo para la red local; se subirá cuando toque.
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
         ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
     }
 
@@ -101,4 +101,5 @@ dependencies {
     implementation(libs.shizuku.provider)
 
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 }

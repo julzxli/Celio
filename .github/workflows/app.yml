@@ -48,7 +48,10 @@ jobs:
             echo "::error::Falta el secreto KEYSTORE_BASE64: no se publica una versión sin la firma propia."
             exit 1
           fi
-      - run: ./gradlew :app:assembleRelease --stacktrace
+      - name: La etiqueta coincide con la versión
+        if: github.ref_type == 'tag'
+        run: grep -qF "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
+      - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
       - run: ls -l app/build/outputs/apk/release
       - uses: actions/upload-artifact@v4
         with:

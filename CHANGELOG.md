@@ -1,7 +1,7 @@
-Primera versión pública, con firma propia. Si instalaste la 1.0.0, desinstálala antes: Android no actualiza entre firmas distintas.
+Celio ya se actualiza sola: avisa al abrirla cuando hay una versión nueva y la instala desde la app.
 
-- Conexión por Shizuku o por ADB inalámbrico, con emparejamiento por código.
-- Gestión de apps: instalar, extraer el APK, dormir, desactivar, desinstalar y recuperar.
-- Archivos en los dos sentidos.
-- Explorador de red con IP, nombre y servicios de cada dispositivo.
-- Optimización y terminal de shell.
+- Aviso con las novedades, descarga comprobada y botón «Actualizar ahora».
+- «Buscar actualizaciones» en Aspecto.
+- Con «Vidrio sencillo», las hojas ya no dejan ver lo que hay debajo.
+
+Esta versión estrena la firma propia. Si tienes una anterior, desinstálala una vez antes de instalarla: Android no actualiza entre firmas distintas. Las siguientes ya se instalan solas.

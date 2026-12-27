@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.celio.BuildInfo
 import app.celio.R
 import app.celio.core.Device
 import app.celio.core.Discovery
@@ -57,6 +56,7 @@ import app.celio.core.Link
 import app.celio.core.Nearby
 import app.celio.core.ShizukuDevice
 import app.celio.core.ShizukuState
+import app.celio.core.Updater
 import app.celio.pair.PairingService
 import app.celio.ui.Field
 import app.celio.ui.GlassButton
@@ -110,6 +110,7 @@ fun HomeScreen(look: Look, onReplayIntro: () -> Unit) {
                 RoundButton(R.drawable.ic_palette, "Aspecto", { sheets.open { LookSheet(look, onReplayIntro) } })
             }
         }
+        if (Updater.available != null) item { UpdateItem() }
         item { Status(hub, device) }
         if (device != null) {
             item { Tanks(hub) }
@@ -398,7 +399,6 @@ private fun CodeSheet(hub: Hub, found: Nearby) {
 private fun LookSheet(look: Look, onReplayIntro: () -> Unit) {
     val palette = LocalPalette.current
     val sheets = LocalSheets.current
-    val context = LocalContext.current
     Text("Aspecto", style = Type.title)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         for (tone in Tone.entries) {
@@ -433,5 +433,5 @@ private fun LookSheet(look: Look, onReplayIntro: () -> Unit) {
         LiquidToggle({ look.simpleGlass }, look::simplify, emptyBackdrop())
     }
     GlassButton("Ver la entrada otra vez", { sheets.close(); onReplayIntro() }, Modifier.fillMaxWidth(), icon = R.drawable.ic_play)
-    Text("Celio ${BuildInfo.versionName(context)}", Modifier.fillMaxWidth(), style = Type.small, color = palette.soft, align = TextAlign.Center)
+    VersionRow()
 }

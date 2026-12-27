@@ -77,6 +77,7 @@ import app.celio.ui.screens.HomeScreen
 import app.celio.ui.screens.InstallSheet
 import app.celio.ui.screens.TerminalScreen
 import app.celio.ui.screens.TerminalState
+import app.celio.ui.screens.UpdateWatcher
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
@@ -155,6 +156,7 @@ fun CelioRoot(hub: Hub, playIntro: Boolean) {
         LaunchedEffect(hub.incoming) {
             if (hub.incoming.isNotEmpty()) sheets.open { InstallSheet() }
         }
+        UpdateWatcher(ready = !intro)
         BackHandler(tab != 0 && sheets.current == null) { tab = 0 }
 
         Box(Modifier.fillMaxSize()) {
